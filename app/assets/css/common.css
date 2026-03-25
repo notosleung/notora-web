@@ -1,0 +1,289 @@
+:root{
+  --bg-color: #fafafa;
+  --bg-color-dark: #0d1117;
+}
+html {
+  color: #333333;
+  background: #fafafa;
+  scroll-behavior: smooth;
+  -ms-text-size-adjust: 100%;
+  -webkit-text-size-adjust: 100%;
+  -moz-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  font-family: 'Cascadia Code', Consolas, Helvetica, 'Microsoft YaHei', 'PingFang SC', 'Hiragino Sans GB', sans-serif;
+  overflow-y: overlay;
+  height: 100%;
+  color-scheme: light dark;
+}
+html[transition] {
+  transition: all 500ms ease;
+}
+body {
+  /* max-width: 680px; */
+  min-height: 100%;
+  padding: 0 1.75rem;
+  margin: 0 auto;
+}
+* {
+  -webkit-tap-highlight-color: transparent;
+}
+ol,
+ul {
+  list-style: none;
+}
+p,
+h1,
+h2,
+h3,
+h4,
+h5,
+ul,
+ol,
+li,
+blockquote {
+  padding: 0;
+  margin: 0;
+}
+a {
+  color: inherit;
+  text-decoration: none;
+}
+input,
+select,
+textarea {
+  font-family: inherit;
+  outline: 0;
+  -webkit-appearance: none;
+  -moz-appearance: none;
+  appearance: none;
+  border: none;
+}
+pre,
+code {
+  font-family: inherit;
+}
+input:-webkit-autofill {
+  /* 自动填充的文本颜色 */
+  -webkit-text-fill-color: #333333 !important;
+  /* -webkit-text-fill-color: var(--text-color) !important; */
+
+  /* 方式1：使用内阴影覆盖自动填充的背景色 */
+  /* box-shadow: 0 0 0 1000px #ffffff inset !important; */
+
+  /* 方式2：通过延迟一个月，取消自动填充的背景色 */
+  -webkit-transition: background-color 2592000s ease-in-out 0s;
+  transition: background-color 2592000s ease-in-out 0s;
+}
+::-webkit-scrollbar {
+  width: 5px;
+  height: 5px;
+  background-color: transparent;
+}
+::-webkit-scrollbar-thumb {
+  border-radius: 2px;
+  background-color: #999999;
+}
+::selection {
+  background-color: #4a4a4a;
+  color: #f9f9f9;
+}
+.app-container {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+}
+
+.body-content {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+.body-content > :deep(*) {
+  flex: 1;
+}
+.hide {
+  display: none !important;
+}
+.hover-underline {
+  position: relative;
+}
+.hover-underline:after {
+  content: '';
+  position: absolute;
+  width: 100%;
+  height: 1px;
+  bottom: -2px;
+  left: 0;
+  background-color: #333333;
+  visibility: hidden;
+  transform: scaleX(0);
+  transition: transform 200ms ease-in-out;
+}
+.hover-underline:hover:after {
+  visibility: visible;
+  transform: scaleX(1);
+}
+.header {
+  padding: 40px 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.header .logo {
+  flex-shrink: 0;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  margin-right: 10px;
+  -webkit-user-drag: none;
+  box-shadow: 0 0 6px 1px rgba(0, 0, 0, 0.18);
+  background-image: url(./../img/logo.jpg);
+  background-size: cover;
+}
+.header .menu {
+  margin-right: -9px;
+  text-align: right;
+  user-select: none;
+}
+.header .menu a {
+  display: inline-block;
+  font-size: 16px;
+  margin: 4px 9px;
+  cursor: pointer;
+  white-space: nowrap;
+  user-select: auto;
+  opacity: .6;
+}
+.header .menu a:hover{
+  opacity: 1;
+}
+.footer {
+  padding: 15px 0;
+  font-size: 14px;
+}
+.footer a {
+  text-decoration: underline;
+  color: #000000;
+  padding: 0 4px;
+  white-space: nowrap;
+}
+.footer-btn {
+  position: fixed;
+  z-index: 99;
+  width: 32px;
+  height: 32px;
+  cursor: pointer;
+  background-color: rgba(0, 0, 0, 0.1);
+  border-radius: 2px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0;
+}
+.footer-btn i {
+  font-size: 22px;
+  background-color: #ffffff;
+}
+.footer-btn.theme-toggler {
+  right: 16px;
+  bottom: 64px;
+}
+.footer-btn.to-top {
+  right: 16px;
+  bottom: -50px;
+  transition: bottom 200ms ease-in-out;
+}
+.footer-btn.to-top.show {
+  bottom: 16px;
+}
+.footer-btn.play-pause-toggler {
+  right: 16px;
+  bottom: 64px;
+}
+.svg-icon {
+  display: inline-block;
+  width: 1em;
+  height: 1em;
+  mask-size: 100% 100%;
+  -webkit-mask-size: 100% 100%;
+  background-color: #000000;
+}
+.icon-loading {
+  mask-image: url('../img/icon-loading.svg');
+  -webkit-mask-image: url('../img/icon-loading.svg');
+}
+.icon-theme-dark {
+  mask-image: url('../img/icon-theme-dark.svg');
+  -webkit-mask-image: url('../img/icon-theme-dark.svg');
+}
+.icon-theme-light {
+  mask-image: url('../img/icon-theme-light.svg');
+  -webkit-mask-image: url('../img/icon-theme-light.svg');
+}
+.icon-arrow-top {
+  mask-image: url('../img/icon-arrow-top.svg');
+  -webkit-mask-image: url('../img/icon-arrow-top.svg');
+}
+.icon-play {
+  mask-image: url('../img/icon-play.svg');
+  -webkit-mask-image: url('../img/icon-play.svg');
+}
+.icon-pause {
+  mask-image: url('../img/icon-pause.svg');
+  -webkit-mask-image: url('../img/icon-pause.svg');
+}
+@media screen and (max-width: 560px) {
+  .header {
+    padding: 35px 0 20px 0;
+    /* justify-content: flex-start; */
+  }
+  .header .menu {
+    margin-right: -2px;
+    text-align: left;
+  }
+  .header .menu a {
+    margin: 2px 5px;
+    font-size: 15px;
+  }
+}
+/* 用于切换dark mode的动画 */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+::view-transition-old(root) {
+  z-index: 1;
+}
+::view-transition-new(root) {
+  z-index: 9999;
+}
+.dark::view-transition-old(root) {
+  z-index: 9999;
+}
+.dark::view-transition-new(root) {
+  z-index: 1;
+}
+/* 抖动动画定义-用于验证表单错误时 */
+.animate-shake {
+  animation: shake 0.5s cubic-bezier(.36,.07,.19,.97) both;
+}
+
+@keyframes shake {
+  10%, 90% { transform: translate3d(-1px, 0, 0); }
+  20%, 80% { transform: translate3d(2px, 0, 0); }
+  30%, 50%, 70% { transform: translate3d(-4px, 0, 0); }
+  40%, 60% { transform: translate3d(4px, 0, 0); }
+}
+
+/* 错误文字的淡入淡出滑行效果 */
+.fade-slide-enter-active, .fade-slide-leave-active {
+  transition: all 0.3s ease;
+}
+.fade-slide-enter-from, .fade-slide-leave-to {
+  opacity: 0;
+  transform: translateY(-5px);
+}
