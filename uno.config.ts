@@ -19,7 +19,6 @@ export default defineConfig({
         'height': '1.3em',
         'width': '1.3em',
         'vertical-align': 'text-bottom',
-        'flex-shrink': '0',
       },
     }),
     presetWebFonts({
