@@ -203,7 +203,7 @@ input:-webkit-autofill {
   right: 16px;
   bottom: 64px;
 }
-.svg-icon {
+/* .svg-icon {
   display: inline-block;
   width: 1em;
   height: 1em;
@@ -234,7 +234,7 @@ input:-webkit-autofill {
 .icon-pause {
   mask-image: url('../img/icon-pause.svg');
   -webkit-mask-image: url('../img/icon-pause.svg');
-}
+} */
 @media screen and (max-width: 560px) {
   .header {
     padding: 35px 0 20px 0;
