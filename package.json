@@ -4,7 +4,8 @@
   "private": true,
   "scripts": {
     "build": "nuxt build",
-    "dev": "nuxt dev --port 3000",
+    "dev": "nuxt dev --port 3000 --host",
+    "dev:local": "nuxt dev --dotenv \"%NOTORA_WEB_ENV_FILE%\" --port 3000 --host",
     "generate": "nuxt generate",
     "preview": "nuxt preview --port 3001",
     "postinstall": "nuxt prepare",
@@ -16,6 +17,7 @@
   "dependencies": {
     "@neondatabase/serverless": "^1.0.2",
     "dayjs": "^1.11.20",
+    "dotenv": "^18.0.10",
     "drizzle-orm": "^0.45.1",
     "jose": "^6.2.2",
     "lodash-es": "^4.17.23",

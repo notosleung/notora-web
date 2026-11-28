@@ -1,4 +1,3 @@
-import process from 'node:process'
 // https://nuxt.com/docs/api/configuration/nuxt-config
 export default defineNuxtConfig({
   compatibilityDate: '2025-07-15',
@@ -37,7 +36,7 @@ export default defineNuxtConfig({
   },
   future: { compatibilityVersion: 4 },
   runtimeConfig: {
-    databaseUrl: process.env.DATABASE_URL,
-    jwtSecret: process.env.JWT_SECRET, // 登记私钥
+    databaseUrl: '',
+    jwtSecret: '', // 登记私钥
   },
 })
