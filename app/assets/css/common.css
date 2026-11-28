@@ -255,17 +255,23 @@ input:-webkit-autofill {
   animation: none;
   mix-blend-mode: normal;
 }
-::view-transition-old(root) {
-  z-index: 1;
-}
 ::view-transition-new(root) {
-  z-index: 9999;
-}
-.dark::view-transition-old(root) {
-  z-index: 9999;
+  animation: switch-appearance 400ms ease-out;
 }
 .dark::view-transition-new(root) {
+  animation: none;
+}
+.dark::view-transition-old(root) {
   z-index: 1;
+  animation: switch-appearance 400ms ease-out reverse forwards;
+}
+@keyframes switch-appearance {
+  from {
+    clip-path: circle(0 at var(--switch-x) var(--switch-y));
+  }
+  to {
+    clip-path: circle(var(--switch-r) at var(--switch-x) var(--switch-y));
+  }
 }
 /* 抖动动画定义-用于验证表单错误时 */
 .animate-shake {
