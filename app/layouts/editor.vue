@@ -1,9 +1,12 @@
 <template>
-  <div class="app-container">
-    <Header />
-    <main class="body-content" w-full p-0>
-      <slot />
-    </main>
-    <Footer />
-  </div>
+  <main class="writing-layout">
+    <slot />
+  </main>
 </template>
+
+<style>
+body:has(.writing-layout) {
+  min-height: 0;
+  padding: 0;
+}
+</style>
