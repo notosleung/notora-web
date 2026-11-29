@@ -106,6 +106,12 @@ const editor = useTemplateRef<ExposeParam>('editor')
 const isMounted = useMounted()
 const isWide = useMediaQuery('(min-width: 960px)')
 const canSplit = computed(() => isMounted.value && isWide.value)
+const isMobile = computed(() => isMounted.value && !isWide.value)
+const mobileSource = ref(false)
+const showMobileNote = computed(() => isMobile.value && !mobileSource.value)
+const MobileNoteEditor = defineAsyncComponent(() => import('~/components/MobileNoteEditor.vue'))
+const mobileNotePanel = useTemplateRef<HTMLDivElement>('mobileNotePanel')
+const mobileNoteEditor = useTemplateRef<{ revealCaret: () => void }>('mobileNoteEditor')
 const modes = [
   { value: 'edit', label: '编辑', icon: 'i-ri-edit-line' },
   { value: 'split', label: '分屏', icon: 'i-ri-layout-column-line' },
@@ -135,6 +141,7 @@ const hasTouchInput = useMediaQuery('(any-pointer: coarse)')
 const visualViewport = import.meta.client ? window.visualViewport : null
 const keyboardViewport = shallowRef<{ height: number, top: number }>()
 const keyboardScrollHeight = ref<number>()
+const keyboardNoteHeight = ref<number>()
 let keyboardOpen = false
 let restingHeight = 0
 let viewportWidth = 0
@@ -143,6 +150,10 @@ let keyboardFrame = 0
 function keepCaretInEditor() {
   if (!keyboardOpen)
     return
+  if (showMobileNote.value) {
+    mobileNoteEditor.value?.revealCaret()
+    return
+  }
   const view = editor.value?.getEditorView()
   if (!view?.hasFocus)
     return
@@ -161,6 +172,7 @@ function updateKeyboardViewport() {
     keyboardOpen = false
     keyboardViewport.value = undefined
     keyboardScrollHeight.value = undefined
+    keyboardNoteHeight.value = undefined
     return
   }
 
@@ -171,7 +183,7 @@ function updateKeyboardViewport() {
   }
 
   const active = document.activeElement
-  const editing = active?.matches('.writing-title, .cm-content[contenteditable="true"]')
+  const editing = active?.matches('.writing-title, #notora-note-body, .cm-content[contenteditable="true"]')
     && writingPage.value?.contains(active)
     ? active
     : null
@@ -183,6 +195,14 @@ function updateKeyboardViewport() {
     // iOS 可能平移可视视口，此时 offsetTop 仍可能返回 0。
     const top = Math.max(0, pageTop - window.scrollY)
     const bottom = top + height
+    if (mobileNotePanel.value) {
+      keyboardViewport.value = undefined
+      keyboardScrollHeight.value = undefined
+      keyboardNoteHeight.value = Math.max(0, Math.floor(bottom - mobileNotePanel.value.getBoundingClientRect().top))
+      return
+    }
+
+    keyboardNoteHeight.value = undefined
     const view = editor.value?.getEditorView()
     const scrollerTop = view?.scrollDOM.getBoundingClientRect().top
     const titleCovered = editing instanceof HTMLInputElement && editing.getBoundingClientRect().bottom > bottom
@@ -202,6 +222,7 @@ function updateKeyboardViewport() {
 
   keyboardViewport.value = undefined
   keyboardScrollHeight.value = undefined
+  keyboardNoteHeight.value = undefined
   restingHeight = editing ? Math.max(restingHeight, height) : height
 }
 
@@ -218,7 +239,8 @@ onMounted(updateKeyboardViewport)
 onBeforeUnmount(() => cancelAnimationFrame(keyboardFrame))
 useEventListener(visualViewport, ['resize', 'scroll'], scheduleKeyboardCheck, { passive: true })
 useEventListener(['resize', 'scroll'], scheduleKeyboardCheck, { passive: true })
-watch([() => post.content, keyboardScrollHeight, () => keyboardViewport.value?.height], keepCaretInEditor, { flush: 'post' })
+watch(showMobileNote, scheduleKeyboardCheck, { flush: 'post' })
+watch([() => post.content, keyboardNoteHeight, keyboardScrollHeight, () => keyboardViewport.value?.height], keepCaretInEditor, { flush: 'post' })
 
 const backLink = computed(() => isLoggedIn.value ? '/' : '/login?redirect=/posts/new')
 const statusText = computed(() => isLoggedIn.value ? saveStatus.value : '草稿未保存')
@@ -249,11 +271,16 @@ definePageMeta({ layout: 'editor' })
   <div
     ref="writingPage"
     class="writing-page"
-    :class="{ 'writing-page--keyboard': keyboardViewport }"
+    :class="{
+      'writing-page--keyboard': keyboardViewport,
+      'writing-page--note': showMobileNote,
+      'writing-page--note-keyboard': keyboardNoteHeight !== undefined,
+    }"
     :style="{
       '--writing-keyboard-height': keyboardViewport && `${keyboardViewport.height}px`,
       '--writing-keyboard-top': keyboardViewport && `${keyboardViewport.top}px`,
       '--writing-scroll-height': keyboardScrollHeight === undefined ? undefined : `${keyboardScrollHeight}px`,
+      '--writing-note-height': keyboardNoteHeight === undefined ? undefined : `${keyboardNoteHeight}px`,
     }"
     @focusin="scheduleKeyboardCheck"
   >
@@ -262,14 +289,28 @@ definePageMeta({ layout: 'editor' })
         <span class="i-ri-arrow-left-line" aria-hidden="true" />
         {{ isLoggedIn ? '返回列表' : '返回登录' }}
       </NuxtLink>
-      <button
-        type="button"
-        class="writing-theme"
-        :aria-label="theme === 'dark' ? '切换浅色主题' : '切换深色主题'"
-        @click="toggleDark"
-      >
-        <span class="i-ri-sun-line dark:i-ri-moon-line" aria-hidden="true" />
-      </button>
+      <span v-if="showMobileNote && !pending && !error" class="writing-note-status" :class="{ 'writing-save-state--error': isLoggedIn && saveStatus === '保存失败' }" role="status">
+        {{ statusText }}
+      </span>
+      <div class="writing-header-actions">
+        <button
+          v-if="isMobile && !pending && !error"
+          type="button"
+          class="writing-mobile-switch"
+          :aria-label="mobileSource ? '切换到可视化写作' : '编辑 Markdown 原文'"
+          @click="mobileSource = !mobileSource"
+        >
+          {{ mobileSource ? '返回写作' : 'Markdown' }}
+        </button>
+        <button
+          type="button"
+          class="writing-theme"
+          :aria-label="theme === 'dark' ? '切换浅色主题' : '切换深色主题'"
+          @click="toggleDark"
+        >
+          <span class="i-ri-sun-line dark:i-ri-moon-line" aria-hidden="true" />
+        </button>
+      </div>
     </header>
 
     <div v-if="pending && !isNew" class="writing-placeholder" role="status">
@@ -278,6 +319,16 @@ definePageMeta({ layout: 'editor' })
     <div v-else-if="error" class="writing-placeholder">
       <h1>这篇笔记不见了</h1>
       <p>可能已被删除，或者你没有查看权限。</p>
+    </div>
+    <div v-else-if="showMobileNote" ref="mobileNotePanel" class="writing-note-panel">
+      <ClientOnly>
+        <MobileNoteEditor
+          ref="mobileNoteEditor"
+          v-model="post.content"
+          v-model:title="post.title"
+          @source="mobileSource = true"
+        />
+      </ClientOnly>
     </div>
     <template v-else>
       <div class="writing-heading">
@@ -388,8 +439,48 @@ html.dark .writing-page {
   border-bottom: 1px solid var(--writing-border);
 }
 
+.writing-page--note {
+  padding: 0;
+  background: var(--writing-surface);
+}
+
+.writing-page--note .writing-header {
+  padding-inline: max(12px, env(safe-area-inset-left)) max(6px, env(safe-area-inset-right));
+}
+
+.writing-page--note-keyboard {
+  --mobile-note-bottom: 3px;
+}
+
+/* 避免本地开发工具的浮标遮住手机写作工具栏。 */
+:global(body:has(.writing-page--note) #nuxt-devtools-container) {
+  display: none;
+}
+
+.writing-note-panel {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+  max-height: var(--writing-note-height, none);
+}
+
+.writing-header-actions {
+  display: flex;
+  align-items: center;
+}
+
+.writing-note-status {
+  overflow: hidden;
+  padding-inline: 4px;
+  color: var(--writing-muted);
+  font-size: 12px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 .writing-back,
 .writing-theme,
+.writing-mobile-switch,
 .writing-modes button {
   display: inline-flex;
   align-items: center;
@@ -416,8 +507,15 @@ html.dark .writing-page {
   padding: 0;
 }
 
+.writing-mobile-switch {
+  padding-inline: 8px;
+  color: var(--writing-accent);
+  font-size: 13px;
+}
+
 .writing-back:hover,
 .writing-theme:hover,
+.writing-mobile-switch:hover,
 .writing-modes button:hover {
   background: var(--writing-chrome);
   color: var(--writing-ink);
@@ -472,6 +570,7 @@ html.dark .writing-page {
 
 .writing-back:focus-visible,
 .writing-theme:focus-visible,
+.writing-mobile-switch:focus-visible,
 .writing-title:focus-visible,
 .writing-modes button:focus-visible,
 .writing-editor :deep(.md-editor-toolbar-item:focus-visible) {
