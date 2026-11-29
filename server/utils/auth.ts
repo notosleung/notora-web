@@ -41,9 +41,13 @@ interface User {
  * 签发并存入 JWT 令牌，能在后端记住用户
  */
 export async function createSession(user: User, event: H3Event) {
-  const config = useRuntimeConfig()
+  const { jwtSecret } = useRuntimeConfig(event)
+  if (!jwtSecret) {
+    throw new Error('缺少服务端环境变量 NUXT_JWT_SECRET')
+  }
+
   // 签发 JWT 令牌
-  const secret = new TextEncoder().encode(config.jwtSecret)
+  const secret = new TextEncoder().encode(jwtSecret)
   const token = await new SignJWT({ sub: String(user?.id) })
     .setProtectedHeader({ alg: 'HS256' }) // 使用 HS256 算法
     .setIssuedAt()

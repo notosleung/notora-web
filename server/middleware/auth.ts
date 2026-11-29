@@ -17,7 +17,7 @@ export default defineEventHandler(async (event) => {
     return
 
   try {
-    const config = useRuntimeConfig()
+    const config = useRuntimeConfig(event)
     const secret = new TextEncoder().encode(config.jwtSecret)
 
     // 3. 校验 JWT
