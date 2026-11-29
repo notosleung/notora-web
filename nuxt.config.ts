@@ -25,6 +25,11 @@ export default defineNuxtConfig({
   // 开启内置的加载进度条
   spaLoadingTemplate: true, // 可选：提升首屏加载体验
   app: {
+    head: {
+      link: [
+        { rel: 'apple-touch-icon', sizes: '180x180', href: '/apple-touch-icon.png' },
+      ],
+    },
     // 配置页面跳转时的顶部进度条
     pageTransition: { name: 'page', mode: 'out-in' },
   },
